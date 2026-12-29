@@ -1,0 +1,8 @@
+*.lrec
+*.mp4
+*.apk
+*.so
+*.dll
+*.dylib
+build/
+__pycache__/
