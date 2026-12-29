@@ -56,12 +56,12 @@ dedicated directory and run
     cp build/liblrec_plugin.dylib "$HOME/.local/lib/vlc-lrec/"
     VLC_PLUGIN_PATH="$HOME/.local/lib/vlc-lrec" /Applications/VLC.app/Contents/MacOS/VLC --no-plugins-cache "/path/to/lecture.lrec"
 
-The macOS build and runtime are unverified. macOS signing or library validation
+For Apple Silicon cross-compilation on Intel use `bash build-desktop.sh macos-arm64`. The macOS runtime is unverified. macOS signing or library validation
 may prevent loading an unsigned plugin. Do not disable system security features.
 
 ## Development
 
-The workflow tests the Linux build using synthetic input and attempts native
+The workflow tests the Linux build using synthetic input and builds
 macOS and cross-compiled Windows builds. Download artifacts only from trusted
 commits. A successful build alone does not establish playback compatibility.
 Run the same seek test locally with a trusted recording before reporting results.

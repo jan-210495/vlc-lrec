@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run from the repository root on Linux (MinGW) or macOS (native).
 set -euo pipefail
-target=${1:?choose windows or macos}
+target=${1:?choose windows, macos or macos-arm64}
 mkdir -p build
 cd build
 fetch() {
@@ -27,9 +27,15 @@ case "$target" in
   conf=(--enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix=$prefix)
   libs=(-shared -static vlc-3.0.23/libvlccore.dll zlib-1.3.1/libz.a -lbcrypt -lws2_32)
   ext=dll ;;
- macos)
+ macos|macos-arm64)
   cxx=clang++
   conf=(--enable-pic)
+  if [[ "$target" == macos-arm64 && "$(uname -m)" != arm64 ]]; then
+    flags+=(-arch arm64)
+    conf+=(--enable-cross-compile --target-os=darwin --arch=aarch64
+           --cc=clang --extra-cflags="-arch arm64" --extra-ldflags="-arch arm64"
+           --disable-asm)
+  fi
   libs=(-dynamiclib -undefined dynamic_lookup -lz -framework CoreFoundation -framework CoreVideo)
   ext=dylib ;;
  *) exit 2 ;;

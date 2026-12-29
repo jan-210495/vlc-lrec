@@ -25,8 +25,8 @@ jobs:
           - os: ubuntu-24.04
             target: windows
             ext: dll
-          - os: macos-15
-            target: macos
+          - os: macos-15-intel
+            target: macos-arm64
             ext: dylib
           - os: macos-15-intel
             target: macos
@@ -37,6 +37,8 @@ jobs:
       - if: matrix.target == 'windows'
         run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
       - run: bash build-desktop.sh ${{ matrix.target }}
+      - if: matrix.target == 'macos-arm64'
+        run: lipo -verify_arch arm64 build/liblrec_plugin.dylib
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.target }}-from-${{ matrix.os }}
