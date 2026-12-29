@@ -17,9 +17,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          commit=a3fda63da2deeb3f0cd1eea76df9eeb581f55c42
+          commit=00c812633aaa7e348d7572108343d0f5ef7f4e54
           mkdir assets
-          run=$(gh run list --branch main --commit "$commit" --status success --json databaseId -L 1 --jq '.[0].databaseId')
+          run=$(gh run list --branch fix/lrec-detection --commit "$commit" --status success --json databaseId -L 1 --jq '.[0].databaseId')
           gh run download "$run" -D downloaded
           cp -r downloaded/macos-from-macos-15-intel mac-intel
           cp -r downloaded/macos-arm64-from-macos-15-intel mac-arm64
@@ -47,4 +47,11 @@ jobs:
             unzip -tq "$out"
           done
           (cd assets && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
-          gh release create v0.1.0-beta.1 --target "$commit" --prerelease --title 'VLC LREC v0.1.0-beta.1 — Desktop playback and seeking' --notes-file packaging/notes.md assets/*
+          tag=v0.1.0-beta.1
+          gh release download "$tag" -D previous
+          (cd previous && sha256sum -c SHA256SUMS.txt)
+          gh release upload "$tag" assets/* --clobber
+          gh release download "$tag" -D verified
+          (cd verified && sha256sum -c SHA256SUMS.txt)
+          for f in assets/*; do cmp "$f" "verified/${f##*/}"; done
+          gh release edit "$tag" --notes-file packaging/notes.md

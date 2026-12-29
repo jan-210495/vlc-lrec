@@ -43,7 +43,7 @@ PowerShell in the portable folder run
     .\vlc.exe --no-one-instance --no-plugins-cache "C:\path\to\lecture.lrec"
 
 Remove that DLL to uninstall. Do not mix 32-bit and 64-bit binaries.
-Windows playback and seeking still need validation.
+Windows playback and seeking passed automated tests with VLC 3.0.23.
 
 ## macOS (experimental)
 
