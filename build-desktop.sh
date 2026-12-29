@@ -5,7 +5,7 @@ target=${1:?choose windows, macos or macos-arm64}
 mkdir -p build
 cd build
 fetch() {
-  test -f "$1" || curl -fLsS --retry 3 "$2" -o "$1"
+  test -f "$1" || curl -fLsS --retry 4 --retry-all-errors "$2" -o "$1"
   echo "$3  $1" | shasum -a 256 -c -
 }
 base=https://download.videolan.org/pub/videolan/vlc/3.0.23

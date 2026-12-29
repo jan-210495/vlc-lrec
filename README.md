@@ -1,6 +1,39 @@
-# VLC LREC
+# VLC LREC · تشغيل محاضرات الجامعة الافتراضية السورية
 
-This native demux module reads local SVU Linktivity recordings directly. Open trusted files only. Tested with Debian 13 x86-64, VLC 3.0.24 and FFmpeg 7.1 on one GHS102 lecture. Use a distribution VLC 3 package with matching headers. Snap, Flatpak and VLC 4 builds are untested.
+[Download beta 2 / تحميل النسخة التجريبية الثانية](https://github.com/jan-210495/vlc-lrec/releases/tag/v0.1.0-beta.2) · [دليل التثبيت بالعربية](README.ar.md)
+
+Play supported Linktivity `.lrec` recordings in desktop VLC 3. Open a trusted file with **Ctrl+O** and choose **All Files**, or drag it into VLC. Seek with the timeline. No conversion is needed.
+
+## Windows x64
+
+1. Install [64-bit desktop VLC 3](https://www.videolan.org/vlc/) and close VLC.
+2. Run **vlc-lrec-windows-x64-setup.exe**. Confirm the VLC folder containing `vlc.exe`. The installer requests administrator permission and replaces the previous LREC DLL.
+3. Reopen VLC. To uninstall, close VLC and remove **VLC LREC** from Windows Settings → Apps.
+
+The installer is unsigned. Only run trusted downloads. Do not disable security protections. For portable VLC, use the Windows ZIP and copy only `liblrec_plugin.dll` into `plugins/demux`. Remove that DLL to undo a manual install.
+
+## Ubuntu 24.04 and 26.04 (amd64)
+
+Use native APT VLC 3. Snap and Flatpak have separate plugin directories. Close VLC. Download **one** package matching Settings → About, then run the matching command from Downloads.
+
+| Ubuntu | Command |
+|---|---|
+| 24.04 | `sudo apt install ./vlc-lrec-ubuntu-24.04-amd64.deb` |
+| 26.04 | `sudo apt install ./vlc-lrec-ubuntu-26.04-amd64.deb` |
+
+Reopen VLC. Run `sudo apt remove vlc-lrec` to uninstall. A package replaces a manually installed copy at the same path.
+
+## Automatic Linux installation
+
+Download **install-linux.sh** from the release. Review it and run as a normal user from Downloads.
+
+    bash install-linux.sh
+
+The standalone script chooses the matching Ubuntu amd64 package, checks SHA-256, then uses APT. It uses curl or the matching DEB alongside it. If no compatible package is available it compiles the embedded source. The repository copy always builds the adjacent source. Run `bash install-linux.sh --source` to force compilation or `--check` for system information. Remove any managed vlc-lrec package before a manual build.
+
+On Debian and Ubuntu the script can install missing build dependencies via APT. On other distributions install native VLC 3 and its plugin headers, FFmpeg development libraries, zlib headers, pkg-config, make and g++ first. Rebuild after major library upgrades.
+
+If playback fails, close VLC completely and run `vlc --reset-plugins-cache` once. For support include your VLC and OS versions and relevant lines from **Tools → Messages → Debug**. Redact personal paths and never post private recordings.
 
 ## Build and run on Debian 13
 
@@ -43,7 +76,7 @@ PowerShell in the portable folder run
     .\vlc.exe --no-one-instance --no-plugins-cache "C:\path\to\lecture.lrec"
 
 Remove that DLL to uninstall. Do not mix 32-bit and 64-bit binaries.
-Windows playback and seeking still need validation.
+Windows playback and seeking have been tested on VLC 3.0.23.
 
 ## macOS (experimental)
 

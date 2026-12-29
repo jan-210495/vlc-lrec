@@ -78,3 +78,34 @@ jobs:
           name: windows-setup
           path: plugin/*.exe
           if-no-files-found: error
+  linux-installer:
+    needs: linux
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: ubuntu-*-x64
+          path: packages
+      - run: |
+          mkdir dist
+          cp packages/*/*.deb dist/
+          python3 packaging/standalone.py dist
+          bash -n dist/install-linux.sh
+          for version in 24.04 26.04; do
+            docker run --rm -v "$PWD:/src:ro" -w /tmp ubuntu:$version bash -ec '
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update -qq
+              apt-get install -y --no-install-recommends vlc vlc-plugin-base
+              bash /src/dist/install-linux.sh < <(yes)
+              dpkg-query -W vlc-lrec
+              apt-get remove -y vlc-lrec
+              apt-get install -y --no-install-recommends build-essential pkg-config libvlccore-dev libavcodec-dev libavutil-dev zlib1g-dev
+              bash /src/dist/install-linux.sh --source
+              test -f "$(pkg-config --variable=pluginsdir vlc-plugin)/demux/liblrec_plugin.so"
+            '
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: linux-installer
+          path: dist/install-linux.sh

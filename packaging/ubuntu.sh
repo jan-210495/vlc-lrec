@@ -23,6 +23,7 @@ Description: Play Linktivity LREC lecture recordings in VLC 3
 END
 mkdir -p pkg/usr/share/doc/vlc-lrec
 cp README.md pkg/usr/share/doc/vlc-lrec/README.md
+cp README.ar.md packaging/NOTICE.txt packaging/COPYING.LGPLv2.1 pkg/usr/share/doc/vlc-lrec/
 deb="out/vlc-lrec-ubuntu-$VERSION_ID-amd64.deb"
 dpkg-deb --build --root-owner-group pkg "$deb"
 dpkg-deb -I "$deb"

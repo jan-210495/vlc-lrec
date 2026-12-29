@@ -20,6 +20,8 @@ WizardStyle=modern
 SetupLogging=yes
 [Files]
 Source: "..\plugin\liblrec_plugin.dll"; DestDir: "{app}\plugins\demux"; Flags: ignoreversion
+Source: "..\README.ar.md"; DestDir: "{autopf}\VLC-LREC"
+Source: "..\README.md"; DestDir: "{autopf}\VLC-LREC"
 Source: "NOTICE.txt"; DestDir: "{autopf}\VLC-LREC"
 Source: "COPYING.LGPLv2.1"; DestDir: "{autopf}\VLC-LREC"
 Source: "zlib-license.txt"; DestDir: "{autopf}\VLC-LREC"
