@@ -18,7 +18,11 @@ case "$target" in
  windows)
   fetch vlc-3.0.23-win64.zip "$base/win64/vlc-3.0.23-win64.zip" 992d19dbd0b8a7cde9167d2f7780b1ef6f92acc8a71acfa736101a21f35181e1
   unzip -oq vlc-3.0.23-win64.zip vlc-3.0.23/libvlccore.dll
-  fetch z.tar.gz https://zlib.net/fossils/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+  zsha=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+  if ! fetch z.tar.gz https://zlib.net/fossils/zlib-1.3.1.tar.gz "$zsha"; then
+    fetch upstream.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz "$zsha"
+    cp upstream.tar.gz z.tar.gz
+  fi
   tar xf z.tar.gz
   prefix=x86_64-w64-mingw32-
   make -C zlib-1.3.1 -j4 -f win32/Makefile.gcc PREFIX=$prefix libz.a
