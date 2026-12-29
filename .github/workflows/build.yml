@@ -5,18 +5,18 @@ permissions:
 jobs:
   linux:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['24.04', '26.04']
     steps:
       - uses: actions/checkout@v6
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y vlc libvlccore-dev libavcodec-dev libavutil-dev zlib1g-dev python3-vlc
-          make
-          python3 fixture.py
-          VLC_PLUGIN_PATH="$PWD" /usr/bin/python3 test.py fixture.lrec
+      - run: docker run --rm -v "$PWD:/src" -w /src ubuntu:${{ matrix.version }} bash packaging/ubuntu.sh ${{ matrix.version }}
       - uses: actions/upload-artifact@v6
         with:
-          name: ubuntu-24.04-x64
-          path: liblrec_plugin.so
+          name: ubuntu-${{ matrix.version }}-x64
+          path: out/
+          if-no-files-found: error
   windows-build:
     runs-on: ubuntu-24.04
     steps:
@@ -59,10 +59,22 @@ jobs:
           if ((Get-FileHash vlc.zip).Hash -ne '992d19dbd0b8a7cde9167d2f7780b1ef6f92acc8a71acfa736101a21f35181e1') { throw 'Unexpected VLC archive' }
           Expand-Archive vlc.zip -DestinationPath .
           $root = (Resolve-Path vlc-3.0.23).Path
-          Copy-Item plugin/liblrec_plugin.dll "$root/plugins/demux/"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging/windows.iss
+          if ($LASTEXITCODE) { throw 'Installer compile failed' }
+          $process = Start-Process plugin/vlc-lrec-windows-x64-setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$root`" /LOG=setup.log" -PassThru -Wait
+          if ($process.ExitCode) { Get-Content setup.log -Tail 30; throw 'Install failed' }
+          if ((Get-FileHash plugin/liblrec_plugin.dll).Hash -ne (Get-FileHash "$root/plugins/demux/liblrec_plugin.dll").Hash) { throw 'Wrong DLL' }
           $env:PYTHON_VLC_LIB_PATH = "$root/libvlc.dll"
           $env:PYTHON_VLC_MODULE_PATH = "$root/plugins"
           $env:PATH = "$root;$env:PATH"
           python -m pip install python-vlc
           python fixture.py
           python test.py fixture.lrec
+          if ($LASTEXITCODE) { throw 'Playback failed' }
+          $un = Start-Process "$env:ProgramFiles/VLC-LREC/unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -PassThru -Wait
+          if ($un.ExitCode -or (Test-Path "$root/plugins/demux/liblrec_plugin.dll")) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-setup
+          path: plugin/*.exe
+          if-no-files-found: error
