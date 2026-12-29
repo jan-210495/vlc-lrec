@@ -9,7 +9,6 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableWelcomePage=yes
 DirExistsWarning=no
-CreateAppDir=no
 UninstallFilesDir={autopf}\VLC-LREC
 OutputDir=..\plugin
 OutputBaseFilename=vlc-lrec-windows-x64-setup
@@ -39,7 +38,7 @@ var
   Dir, Ver: String;
   Kind: Cardinal;
 begin
-  Dir := WizardDirValue;
+  Dir := ExpandConstant('{app}');
   Result := 'Close VLC and select the installation folder of VLC 3 desktop (64-bit).';
   if not FileExists(Dir + '\libvlccore.dll') or not DirExists(Dir + '\plugins\demux') then exit;
   if not GetVersionNumbersString(Dir + '\vlc.exe', Ver) then exit;
@@ -47,4 +46,10 @@ begin
   if not GetBinaryType(Dir + '\vlc.exe', Kind) then exit;
   if Kind <> 6 then exit;
   Result := '';
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (PageID = wpSelectDir) and FileExists(WizardDirValue + '\vlc.exe')
+    and DirExists(WizardDirValue + '\plugins\demux');
 end;

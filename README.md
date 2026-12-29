@@ -7,7 +7,7 @@ Play supported Linktivity `.lrec` recordings in desktop VLC 3. Open a trusted fi
 ## Windows x64
 
 1. Install [64-bit desktop VLC 3](https://www.videolan.org/vlc/) and close VLC.
-2. Run **vlc-lrec-windows-x64-setup.exe**. Confirm the VLC folder containing `vlc.exe`. The installer requests administrator permission and replaces the previous LREC DLL.
+2. Run **vlc-lrec-windows-x64-setup.exe**. If asked, confirm the VLC folder containing `vlc.exe`. The installer requests administrator permission and replaces the previous LREC DLL.
 3. Reopen VLC. To uninstall, close VLC and remove **VLC LREC** from Windows Settings → Apps.
 
 The installer is unsigned. Only run trusted downloads. Do not disable security protections. For portable VLC, use the Windows ZIP and copy only `liblrec_plugin.dll` into `plugins/demux`. Remove that DLL to undo a manual install.
