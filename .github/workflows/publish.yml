@@ -19,13 +19,12 @@ jobs:
           set -eu
           commit=a3fda63da2deeb3f0cd1eea76df9eeb581f55c42
           mkdir assets
-          get() {
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$2.zip"
-          }
-          get 18143426461 mac-intel
-          get 18142579287 mac-arm64
-          get 18142927049 ubuntu-24
-          get 18142797384 windows-x64
+          run=$(gh run list --branch main --commit "$commit" --status success --json databaseId -L 1 --jq '.[0].databaseId')
+          gh run download "$run" -D downloaded
+          cp -r downloaded/macos-from-macos-15-intel mac-intel
+          cp -r downloaded/macos-arm64-from-macos-15-intel mac-arm64
+          cp -r downloaded/ubuntu-24.04-x64 ubuntu-24
+          cp -r downloaded/windows-from-ubuntu-24.04 windows-x64
           sha256sum -c packaging/checksums
           git archive --prefix=vlc-lrec/ "$commit" | tar xf -
           mkdir vlc-lrec/build
@@ -43,7 +42,7 @@ jobs:
           tar czf assets/vlc-lrec-sources.tar.gz vlc-lrec NOTICE.txt COPYING.LGPLv2.1 zlib-license.txt
           for pair in windows-x64:windows-x64 ubuntu-24:ubuntu-24.04-x64 mac-arm64:macOS-Apple-Silicon mac-intel:macOS-Intel; do
             out=assets/vlc-lrec-${pair#*:}.zip
-            cp "${pair%:*}.zip" "$out"
+            zip -jq "$out" "${pair%:*}"/liblrec_plugin.*
             zip -q "$out" README.md NOTICE.txt COPYING.LGPLv2.1 zlib-license.txt
             unzip -tq "$out"
           done
