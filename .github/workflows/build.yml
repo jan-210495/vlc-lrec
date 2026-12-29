@@ -1,0 +1,44 @@
+name: VLC 3 desktop builds
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y vlc libvlccore-dev libavcodec-dev libavutil-dev zlib1g-dev python3-vlc
+          make
+          python3 fixture.py
+          VLC_PLUGIN_PATH="$PWD" /usr/bin/python3 test.py fixture.lrec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-24.04-x64
+          path: liblrec_plugin.so
+  ports:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: windows
+            ext: dll
+          - os: macos-15
+            target: macos
+            ext: dylib
+          - os: macos-15-intel
+            target: macos
+            ext: dylib
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.target == 'windows'
+        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - run: bash build-desktop.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-from-${{ matrix.os }}
+          path: build/liblrec_plugin.${{ matrix.ext }}
+          if-no-files-found: error
