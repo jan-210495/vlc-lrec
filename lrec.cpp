@@ -234,9 +234,20 @@ static int Demux(demux_t *d) {
 static int Open(vlc_object_t *obj) {
   auto d = (demux_t *)obj;
   const uint8_t *p;
-  if (vlc_stream_Peek(d->s, &p, 51) < 51 || GetWLE(p + 8) != 1040 ||
-      memcmp(p + 40, "Linktivity", 10))
+  // Decimal packet count and duration fields move the signature.
+  auto n = vlc_stream_Peek(d->s, &p, 128);
+  if (n < 35 || GetWLE(p + 8) != 1040 || p[13] != 8)
     return VLC_EGENERIC;
+  size_t end = std::min<size_t>(n, 13 + (GetDWLE(p + 9) >> 8));
+  size_t offset = 24;
+  while (offset + 11 <= end &&
+         (p[offset - 1] != 0 || memcmp(p + offset, "Linktivity", 11)))
+    ++offset;
+  if (offset + 11 > end) {
+    msg_Warn(d, "Missing Linktivity signature in first packet");
+    return VLC_EGENERIC;
+  }
+  msg_Dbg(d, "Linktivity signature at offset %zu", offset);
   try {
     auto s = std::make_unique<demux_sys_t>();
     s->load(d->s);
