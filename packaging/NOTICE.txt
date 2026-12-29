@@ -1,0 +1,17 @@
+VLC LREC v0.1.0-beta.1 for VLC 3
+Independent project. Use only trusted recordings.
+
+Windows and macOS binaries include FFmpeg 7.1.1 libraries under the
+GNU LGPL version 2.1 or later. Linux uses system FFmpeg libraries.
+Windows also includes zlib 1.3.1. See accompanying license texts.
+FFmpeg is copyright its contributors. https://ffmpeg.org/
+No warranty is provided.
+
+Source and relinking
+https://github.com/jan-210495/vlc-lrec/releases/tag/v0.1.0-beta.1
+Download the sources archive on that page. It includes the plugin,
+build scripts and unmodified FFmpeg, VLC and zlib source archives.
+Run build-desktop.sh as documented in README.md. To relink with a
+modified FFmpeg, apply your changes after the tar extraction in the
+script and before configure. Modification for personal use and reverse
+engineering for debugging those modifications are permitted.

@@ -1,0 +1,51 @@
+name: Publish desktop beta
+on:
+  push:
+    branches: [release/v0.1.0-beta.1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Package verified builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          commit=a3fda63da2deeb3f0cd1eea76df9eeb581f55c42
+          mkdir assets
+          get() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > "$2.zip"
+          }
+          get 18143426461 mac-intel
+          get 18142579287 mac-arm64
+          get 18142927049 ubuntu-24
+          get 18142797384 windows-x64
+          sha256sum -c packaging/checksums
+          git archive --prefix=vlc-lrec/ "$commit" | tar xf -
+          mkdir vlc-lrec/build
+          cd vlc-lrec/build
+          sed -n '/^fetch() {/,/^}/p' ../build-desktop.sh > fetch.sh
+          source fetch.sh
+          base=https://download.videolan.org/pub/videolan/vlc/3.0.23
+          fetch vlc-3.0.23.tar.xz "$base/vlc-3.0.23.tar.xz" e891cae6aa3ccda69bf94173d5105cbc55c7a7d9b1d21b9b21666e69eff3e7e0
+          fetch ffmpeg-7.1.1.tar.xz https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz 733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1
+          fetch z.tar.gz https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+          tar xOf ffmpeg-7.1.1.tar.xz ffmpeg-7.1.1/COPYING.LGPLv2.1 > ../../COPYING.LGPLv2.1
+          tar xOf z.tar.gz zlib-1.3.1/LICENSE > ../../zlib-license.txt
+          cd ../..
+          cp packaging/NOTICE.txt .
+          tar czf assets/vlc-lrec-sources.tar.gz vlc-lrec NOTICE.txt COPYING.LGPLv2.1 zlib-license.txt
+          for pair in windows-x64:windows-x64 ubuntu-24:ubuntu-24.04-x64 mac-arm64:macOS-Apple-Silicon mac-intel:macOS-Intel; do
+            out=assets/vlc-lrec-${pair#*:}.zip
+            cp "${pair%:*}.zip" "$out"
+            zip -q "$out" README.md NOTICE.txt COPYING.LGPLv2.1 zlib-license.txt
+            unzip -tq "$out"
+          done
+          (cd assets && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
+          gh release create v0.1.0-beta.1 --target "$commit" --prerelease --title 'VLC LREC v0.1.0-beta.1 — Desktop playback and seeking' --notes-file packaging/notes.md assets/*
