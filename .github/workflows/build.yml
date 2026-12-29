@@ -17,30 +17,52 @@ jobs:
         with:
           name: ubuntu-24.04-x64
           path: liblrec_plugin.so
-  ports:
+  windows-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
+      - run: bash build-desktop.sh windows
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-from-ubuntu-24.04
+          path: build/liblrec_plugin.dll
+          if-no-files-found: error
+  macos:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            target: windows
-            ext: dll
-          - os: macos-15-intel
-            target: macos-arm64
-            ext: dylib
-          - os: macos-15-intel
-            target: macos
-            ext: dylib
-    runs-on: ${{ matrix.os }}
+        target: [macos, macos-arm64]
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v6
-      - if: matrix.target == 'windows'
-        run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64-posix
       - run: bash build-desktop.sh ${{ matrix.target }}
       - if: matrix.target == 'macos-arm64'
         run: lipo build/liblrec_plugin.dylib -verify_arch arm64
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ matrix.target }}-from-${{ matrix.os }}
-          path: build/liblrec_plugin.${{ matrix.ext }}
+          name: ${{ matrix.target }}-from-macos-15-intel
+          path: build/liblrec_plugin.dylib
           if-no-files-found: error
+  windows-playback:
+    needs: windows-build
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: windows-from-ubuntu-24.04
+          path: plugin
+      - shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 3 https://download.videolan.org/pub/videolan/vlc/3.0.23/win64/vlc-3.0.23-win64.zip -o vlc.zip
+          if ((Get-FileHash vlc.zip).Hash -ne '992d19dbd0b8a7cde9167d2f7780b1ef6f92acc8a71acfa736101a21f35181e1') { throw 'Unexpected VLC archive' }
+          Expand-Archive vlc.zip -DestinationPath .
+          $root = (Resolve-Path vlc-3.0.23).Path
+          Copy-Item plugin/liblrec_plugin.dll "$root/plugins/demux/"
+          $env:PYTHON_VLC_LIB_PATH = "$root/libvlc.dll"
+          $env:PYTHON_VLC_MODULE_PATH = "$root/plugins"
+          $env:PATH = "$root;$env:PATH"
+          python -m pip install python-vlc
+          python fixture.py
+          python test.py fixture.lrec

@@ -8,7 +8,7 @@ with Path("fixture.lrec").open("wb") as out:
         body = bytes([kind, 0, flags]) + bytes(8) + payload
         out.write(struct.pack("<QH", t, 1040) + len(body).to_bytes(3, "little") + body)
 
-    write(0, 8, 128, bytes(16) + b"Linktivity" + bytes(5))
+    write(0, 8, 128, bytes(2) + b"503\x00120000\x00Linktivity" + bytes(5))
     write(0, 3, 140, struct.pack("<BII", 11, 320, 240))
     write(0, 3, 140, bytes([2]) + bytes(range(256)) * 4)
     for i in range(500):
